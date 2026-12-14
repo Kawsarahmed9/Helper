@@ -63,4 +63,15 @@ $('delete').onclick=()=>{if(confirm('Delete all saved offers from this browser?'
 $('export').onclick=()=>{const h=getHistory();if(!h.length){alert('No saved offers.');return}const cols=['date','platform','area','gross','expenses','net','minutes','km','grossHour','netHour','decision'];const csv=[cols.join(','),...h.map(x=>cols.map(k=>'"'+String(x[k]??'').replaceAll('"','""')+'"').join(','))].join('\n');const u=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));const a=document.createElement('a');a.href=u;a.download='delivery-earnings.csv';a.click();URL.revokeObjectURL(u)};
 const s=settings();Object.keys(s).forEach(k=>{if($(k))$(k).value=s[k]});render();
 if('serviceWorker'in navigator&&location.protocol.startsWith('http'))addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
-</script></body></html>
+</script>
+
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./service-worker.js")
+      .then(() => console.log("App ready for installation"))
+      .catch(error => console.error("Service worker error:", error));
+  });
+}
+</script>
+</body></html>
