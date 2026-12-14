@@ -1,0 +1,37 @@
+name: Build Delivery Reader APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'android-reader/**'
+      - '.github/workflows/build-android.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Install Gradle
+        run: |
+          wget https://services.gradle.org/distributions/gradle-8.9-bin.zip
+          unzip -q gradle-8.9-bin.zip
+
+      - name: Build APK
+        run: |
+          ./gradle-8.9/bin/gradle -p android-reader assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Delivery-Reader-APK
+          path: android-reader/app/build/outputs/apk/debug/app-debug.apk
