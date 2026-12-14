@@ -1,0 +1,66 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#101a2b"><link rel="manifest" href="manifest.webmanifest"><title>Delivery Profit Checker</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--panel:#151f30;--muted:#9aa8bb;--text:#f4f7fb;--line:#29364a;--green:#69d3a5;--red:#ff7c83;--yellow:#ffd166}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#101c2d,#080d16);color:var(--text);font:16px system-ui}main{max-width:760px;margin:auto;padding:20px 15px 40px}h1{font-size:32px;margin:6px 0}h2{font-size:18px;margin:0 0 12px}.muted,p{color:var(--muted);line-height:1.45}.card{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:16px;margin:13px 0}.grid{display:grid;grid-template-columns:1fr 1fr;gap:11px}label{display:block;font-size:12px;color:#c5d0df;margin-bottom:5px}input,select{width:100%;padding:12px;border:1px solid #35445a;border-radius:10px;background:#0d1624;color:white;font:inherit}.wide{grid-column:1/-1}button{border:0;border-radius:11px;padding:12px 14px;font-weight:700;background:#263449;color:white}.primary{width:100%;background:var(--green);color:#082116;margin-top:13px}.tabs{display:flex;gap:7px;margin:15px 0}.tabs button{flex:1}.tabs .active{background:var(--green);color:#082116}.panel{display:none}.panel.active{display:block}.result{display:none}.verdict{font-size:28px;font-weight:850}.accept{color:var(--green)}.reject{color:var(--red)}.borderline{color:var(--yellow)}.metrics{display:grid;grid-template-columns:1fr 1fr;gap:9px}.metric{background:#0d1624;border:1px solid var(--line);border-radius:11px;padding:11px}.metric small{display:block;color:var(--muted);font-size:11px}.metric strong{display:block;font-size:20px;margin-top:4px;overflow-wrap:anywhere}.actions{display:flex;gap:8px;margin-top:12px}.actions button{flex:1}.history{padding:10px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:10px;font-size:13px}.history small{display:block;color:var(--muted);margin-top:3px}.good{color:var(--green)}.bad{color:var(--red)}.note{font-size:12px}footer{text-align:center;font-size:11px;color:var(--muted);margin:22px}
+@media(max-width:390px){.card{padding:13px}.metric strong{font-size:18px}}
+</style></head><body><main>
+<div class="muted" style="color:#69d3a5;font-size:11px;font-weight:800;letter-spacing:.12em">PERSONAL SCOOTER COURIER TOOL</div><h1>Delivery Profit Checker</h1><p>Compare delivery offers across platforms. Gross and net earnings are shown together.</p>
+<div class="tabs"><button class="active" data-tab="check">Offer check</button><button data-tab="stats">Earnings</button><button data-tab="settings">Settings</button></div>
+<section id="check" class="panel active"><div class="card"><h2>Offer details</h2><div class="grid">
+<div><label>Platform</label><select id="platform"><option>Uber Eats</option><option>Glovo</option><option>Deliveroo</option><option>Other</option></select></div>
+<div><label>Gross offer (€)</label><input id="pay" type="number" min="0" step=".01" value="8"></div>
+<div><label>Job time (minutes)</label><input id="minutes" type="number" min="1" value="25"></div>
+<div><label>Delivery riding distance (km)</label><input id="km" type="number" min="0" step=".1" value="5"></div>
+<div><label>Reposition / return km</label><input id="returnKm" type="number" min="0" step=".1" value="1"></div>
+<div><label>Extra waiting (minutes)</label><input id="wait" type="number" min="0" value="5"></div>
+<div><label>Other costs (€)</label><input id="other" type="number" min="0" step=".01" value="0"></div>
+<div><label>Destination quality</label><select id="zone"><option value="1">Busy / good</option><option value=".5" selected>Neutral / unsure</option><option value="0">Quiet / awkward</option></select></div>
+<div class="wide"><label>Destination area (optional)</label><input id="area" maxlength="70" placeholder="e.g. Baixa, Lisbon"></div>
+</div><button class="primary" id="analyse">Analyse offer</button><p class="note">Enter total time and kilometres, including pickup travel, waiting, delivery and likely repositioning. Avoid counting anything twice.</p></div>
+<div class="card result" id="result" aria-live="polite"><div class="muted" style="color:#69d3a5;font-size:11px;font-weight:800">RECOMMENDATION</div><div id="verdict" class="verdict">ACCEPT</div><p id="reason"></p>
+<div class="metrics">
+<div class="metric"><small>Gross payment</small><strong id="gross">€0.00</strong></div>
+<div class="metric"><small>Estimated net profit</small><strong id="net">€0.00</strong></div>
+<div class="metric"><small>Gross earnings / hour</small><strong id="grossHour">€0.00</strong></div>
+<div class="metric"><small>Net earnings / hour</small><strong id="netHour">€0.00</strong></div>
+<div class="metric"><small>Estimated scooter + other costs</small><strong id="costs">€0.00</strong></div>
+<div class="metric"><small>Net earnings / total km</small><strong id="perKm">€0.00</strong></div>
+</div><p id="calcNote" class="note"></p><div class="actions"><button id="save">Save offer</button><button id="clear">Clear result</button></div></div></section>
+<section id="stats" class="panel"><div class="card"><h2>Saved performance</h2><div class="metrics">
+<div class="metric"><small>Saved offers</small><strong id="count">0</strong></div><div class="metric"><small>Total gross earnings</small><strong id="grossTotal">€0.00</strong></div><div class="metric"><small>Total net earnings</small><strong id="netTotal">€0.00</strong></div><div class="metric"><small>Average gross €/hour</small><strong id="avgGross">€0.00</strong></div><div class="metric"><small>Average net €/hour</small><strong id="avgNet">€0.00</strong></div><div class="metric"><small>Total distance</small><strong id="distance">0 km</strong></div></div>
+<div class="actions"><button id="export">Export CSV</button><button id="delete">Delete history</button></div></div><div class="card"><h2>Recent offers</h2><div id="history"><p>No saved offers yet.</p></div></div></section>
+<section id="settings" class="panel"><div class="card"><h2>Scooter costs and targets</h2><div class="grid">
+<div><label>Fuel use (L / 100 km)</label><input id="fuelRate" type="number" min="0" step=".1" value="3"></div><div><label>Fuel price (€/L)</label><input id="fuelPrice" type="number" min="0" step=".001" value="1.75"></div>
+<div><label>Maintenance / wear (€/km)</label><input id="wear" type="number" min="0" step=".01" value=".06"></div><div><label>Minimum net target (€/hour)</label><input id="target" type="number" min="0" step=".5" value="15"></div>
+<div><label>Borderline range below target (%)</label><input id="buffer" type="number" min="0" max="50" value="15"></div><div><label>Daily net target (€)</label><input id="daily" type="number" min="0" step="5" value="100"></div></div>
+<button class="primary" id="saveSettings">Save settings</button><p id="settingMsg" class="note">Fuel cost plus maintenance/wear gives estimated scooter cost per km.</p></div>
+<div class="card"><h2>Calculation</h2><p>Gross earnings = platform payment.</p><p>Estimated expenses = total km × (fuel use ÷ 100 × fuel price + maintenance/wear per km) + other costs.</p><p>Net earnings = gross earnings − estimated expenses.</p><p>Gross €/hour and net €/hour use the full estimated job time. Accept if net €/hour meets your target; borderline if it falls within the configured band below it; otherwise reject.</p><p class="note">This tool does not read live offers, traffic, restaurant queues, demand or platform accounts. It is an estimate, not financial or tax accounting.</p></div></section>
+<footer>Private local app · No account or server · Not affiliated with delivery platforms</footer>
+</main><script>
+const $=id=>document.getElementById(id), eur=n=>new Intl.NumberFormat('en-IE',{style:'currency',currency:'EUR'}).format(n), val=id=>Number($(id).value);
+const defaults={fuelRate:3,fuelPrice:1.75,wear:.06,target:15,buffer:15,daily:100};
+function settings(){try{return {...defaults,...JSON.parse(localStorage.getItem('dpc-settings')||'{}')}}catch{return {...defaults}}}
+function getHistory(){try{return JSON.parse(localStorage.getItem('dpc-history')||'[]')}catch{return []}}
+function saveHistory(h){localStorage.setItem('dpc-history',JSON.stringify(h))}
+let latest=null;
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.panel').forEach(x=>x.classList.toggle('active',x.id===b.dataset.tab));if(b.dataset.tab==='stats')render()});
+function analyse(){const s=settings(),pay=val('pay'),mins=val('minutes')+val('wait'),km=val('km')+val('returnKm'),other=val('other');
+if(![pay,mins,km,other].every(Number.isFinite)||pay<0||mins<=0||km<0||other<0){alert('Please enter valid values. Time must be above zero; other values cannot be negative.');return}
+const rate=s.fuelRate/100*s.fuelPrice+s.wear,expense=km*rate+other,net=pay-expense,grossHour=pay/(mins/60),netHour=net/(mins/60),lower=s.target*(1-s.buffer/100),decision=netHour>=s.target?'ACCEPT':netHour>=lower?'BORDERLINE':'REJECT';
+latest={date:new Date().toISOString(),platform:$('platform').value,area:$('area').value.trim(),gross:pay,expenses:expense,net,minutes:mins,km,grossHour,netHour,decision,zone:val('zone')};
+$('verdict').textContent=decision;$('verdict').className='verdict '+(decision==='ACCEPT'?'accept':decision==='REJECT'?'reject':'borderline');
+$('reason').textContent=decision==='ACCEPT'?'Estimated net hourly earnings meet your target.':decision==='BORDERLINE'?'Close to your target. Check waiting time, traffic and the destination before deciding.':'Estimated net hourly earnings are below your target.';
+if(val('zone')===0)$('reason').textContent+=' Destination marked quiet / awkward; include any return to a busy area.';
+$('gross').textContent=eur(pay);$('net').textContent=eur(net);$('grossHour').textContent=eur(grossHour)+'/hr';$('netHour').textContent=eur(netHour)+'/hr';$('costs').textContent=eur(expense);$('perKm').textContent=eur(km?net/km:0)+'/km';
+$('calcNote').textContent=`${km.toFixed(1)} total km · ${mins} total minutes · estimated scooter running cost ${eur(rate)}/km.`;$('result').style.display='block';$('result').scrollIntoView({behavior:'smooth',block:'nearest'})}
+function render(){const h=getHistory(),gross=h.reduce((a,x)=>a+x.gross,0),net=h.reduce((a,x)=>a+x.net,0),hours=h.reduce((a,x)=>a+x.minutes/60,0),km=h.reduce((a,x)=>a+x.km,0);
+$('count').textContent=h.length;$('grossTotal').textContent=eur(gross);$('netTotal').textContent=eur(net);$('avgGross').textContent=eur(hours?gross/hours:0);$('avgNet').textContent=eur(hours?net/hours:0);$('distance').textContent=km.toFixed(1)+' km';
+const box=$('history');box.innerHTML='';if(!h.length){box.innerHTML='<p>No saved offers yet.</p>';return}h.slice().reverse().slice(0,40).forEach(x=>{const r=document.createElement('div');r.className='history';const l=document.createElement('div');l.textContent=x.platform+' · '+(x.area||'Area not entered');const sm=document.createElement('small');sm.textContent=new Date(x.date).toLocaleString()+' · '+x.km.toFixed(1)+' km · '+x.minutes+' min · '+x.decision;l.append(sm);const v=document.createElement('div');v.style.textAlign='right';v.innerHTML='<strong class="good">'+eur(x.gross)+'</strong><small class="'+(x.net>=0?'good':'bad')+'">Net '+eur(x.net)+'</small>';r.append(l,v);box.append(r)})}
+$('analyse').onclick=analyse;$('save').onclick=()=>{if(!latest)return;const h=getHistory();h.push(latest);saveHistory(h);render();$('save').textContent='Saved ✓';setTimeout(()=>$('save').textContent='Save offer',1000)};
+$('clear').onclick=()=>{$('result').style.display='none';latest=null};
+$('saveSettings').onclick=()=>{const s={};Object.keys(defaults).forEach(k=>s[k]=val(k));if(Object.values(s).some(x=>!Number.isFinite(x)||x<0)||s.buffer>50){alert('Check settings. Borderline range must be 0–50%.');return}localStorage.setItem('dpc-settings',JSON.stringify(s));$('settingMsg').textContent='Settings saved on this device.'};
+$('delete').onclick=()=>{if(confirm('Delete all saved offers from this browser?')){saveHistory([]);render()}};
+$('export').onclick=()=>{const h=getHistory();if(!h.length){alert('No saved offers.');return}const cols=['date','platform','area','gross','expenses','net','minutes','km','grossHour','netHour','decision'];const csv=[cols.join(','),...h.map(x=>cols.map(k=>'"'+String(x[k]??'').replaceAll('"','""')+'"').join(','))].join('\n');const u=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));const a=document.createElement('a');a.href=u;a.download='delivery-earnings.csv';a.click();URL.revokeObjectURL(u)};
+const s=settings();Object.keys(s).forEach(k=>{if($(k))$(k).value=s[k]});render();
+if('serviceWorker'in navigator&&location.protocol.startsWith('http'))addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+</script></body></html>
